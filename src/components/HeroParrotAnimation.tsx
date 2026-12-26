@@ -37,7 +37,7 @@ export default function HeroParrotAnimation() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-y-0 right-0 z-20 flex w-full items-center justify-end overflow-visible md:w-[58%]"
+      className="pointer-events-none absolute inset-y-0 right-0 z-20 flex w-full items-start justify-end overflow-visible pt-24 sm:pt-28 md:items-center md:pt-0 md:w-[62%]"
     >
       <video
         ref={videoRef}
@@ -47,7 +47,7 @@ export default function HeroParrotAnimation() {
         playsInline
         preload="metadata"
         onError={() => setHasError(true)}
-        className="w-[185px] object-contain opacity-85 sm:w-[240px] md:mr-6 md:w-[340px] lg:mr-10 lg:w-[430px] xl:w-[490px]"
+        className="w-[220px] object-contain opacity-85 sm:w-[290px] md:mr-2 md:-mt-8 md:w-[440px] md:opacity-95 lg:mr-6 lg:-mt-10 lg:w-[540px] xl:mr-12 xl:w-[620px]"
       >
         <source src="/animations/parrot-shoulder.webm" type="video/webm" />
       </video>
