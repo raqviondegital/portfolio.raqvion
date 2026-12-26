@@ -18,6 +18,7 @@ import SiteNavbar from '@/components/SiteNavbar';
 import SiteFooter from '@/components/SiteFooter';
 import PaginationControls from '@/components/PaginationControls';
 import type { PublicReview } from '@/app/api/reviews/route';
+import { demoReviews } from '@/data/demoReviews';
 
 interface RatingSummary {
   averageRating: number;
@@ -259,6 +260,40 @@ export default function ReviewsPageClient() {
 
   const starRows = useMemo(() => [5, 4, 3, 2, 1] as const, []);
 
+  const showingDemo = !loading && summary.totalApproved === 0;
+
+  const filteredDemo = useMemo(() => {
+    if (!showingDemo) return [];
+    const q = debouncedSearch.toLowerCase();
+    return demoReviews
+      .filter((d) => {
+        if (ratingFilter > 0 && d.rating !== ratingFilter) return false;
+        if (!q) return true;
+        return (
+          d.fullName.toLowerCase().includes(q) ||
+          d.serviceCategory.toLowerCase().includes(q) ||
+          d.message.toLowerCase().includes(q)
+        );
+      })
+      .sort((a, b) => {
+        if (sortBy === 'oldest') {
+          return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+        }
+        if (sortBy === 'highest') {
+          if (b.rating !== a.rating) return b.rating - a.rating;
+          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        }
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      });
+  }, [showingDemo, debouncedSearch, ratingFilter, sortBy]);
+
+  const demoTotalPages = Math.max(1, Math.ceil(filteredDemo.length / perPage));
+  const demoSafePage = Math.min(urlPage, demoTotalPages);
+  const paginatedDemo = filteredDemo.slice(
+    (demoSafePage - 1) * perPage,
+    demoSafePage * perPage
+  );
+
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#F7F6F3] font-sans text-[#6F6A63]">
       <SiteNavbar />
@@ -432,12 +467,88 @@ export default function ReviewsPageClient() {
 
         {/* Reviews Grid */}
         <div className="mt-8">
+          {showingDemo && (
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#A98E73]/35 bg-white/80 px-4 py-3 font-sans text-xs text-[#4E463C]">
+              <span>
+                <strong>Sample Testimonials:</strong> Displaying clearly labeled demo reviews for
+                presentation. No genuine client reviews have been approved yet.
+              </span>
+              <span className="rounded-full border border-[#A98E73]/40 bg-[#A98E73]/10 px-2.5 py-0.5 font-semibold text-[#4E463C]">
+                Demo Mode
+              </span>
+            </div>
+          )}
+
           {loading ? (
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {[0, 1, 2, 3, 4, 5].map((n) => (
                 <div key={n} className="robotic-review-card h-60 animate-pulse p-7" />
               ))}
             </div>
+          ) : showingDemo ? (
+            filteredDemo.length === 0 ? (
+              <div className="robotic-review-panel flex flex-col items-center justify-center px-6 py-16 text-center">
+                <ShieldCheck className="h-10 w-10 text-[#0891B2]" />
+                <h2 className="mt-4 font-serif text-xl font-bold text-[#4E463C]">
+                  No Demo Reviews Match Your Filter
+                </h2>
+                <p className="mt-2 max-w-md font-sans text-sm leading-relaxed text-[#6F6A63]">
+                  Try clearing your search query or selecting a different star rating filter.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {paginatedDemo.map((demo) => (
+                  <article
+                    key={demo.id}
+                    className="robotic-review-card flex h-full flex-col justify-between p-7"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1">
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <Star
+                              key={star}
+                              className={`h-4 w-4 ${
+                                star <= demo.rating
+                                  ? 'fill-[#A98E73] text-[#A98E73]'
+                                  : 'text-[#C8C1B7]'
+                              }`}
+                            />
+                          ))}
+                        </div>
+                        <span className="inline-flex items-center rounded-full border border-[#A98E73]/40 bg-[#A98E73]/10 px-2.5 py-0.5 font-sans text-[11px] font-semibold text-[#4E463C]">
+                          Demo Review
+                        </span>
+                      </div>
+
+                      <p className="mt-3 font-sans text-[11px] font-semibold uppercase tracking-widest text-[#0891B2]">
+                        {demo.serviceCategory}
+                      </p>
+
+                      <p className="mt-3 font-sans text-sm leading-relaxed text-[#4E463C]">
+                        &ldquo;{demo.message}&rdquo;
+                      </p>
+                    </div>
+
+                    <div className="mt-6 flex items-center gap-3 border-t border-[#E7E2DA]/80 pt-5">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#A98E73]/40 bg-[#4E463C] font-sans text-xs font-bold text-white">
+                        {getInitials(demo.fullName)}
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-serif text-base font-bold text-[#4E463C]">
+                          {demo.fullName}
+                        </p>
+                        <p className="truncate font-sans text-xs text-[#6F6A63]">
+                          Sample Testimonial • {formatReviewDate(demo.createdAt)}
+                        </p>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )
           ) : reviews.length === 0 ? (
             <div className="robotic-review-panel flex flex-col items-center justify-center px-6 py-16 text-center">
               <ShieldCheck className="h-10 w-10 text-[#0891B2]" />
@@ -524,11 +635,11 @@ export default function ReviewsPageClient() {
 
         {/* Upgraded Pagination */}
         <PaginationControls
-          currentPage={pagination.page}
-          totalPages={pagination.totalPages}
-          totalItems={pagination.totalFiltered}
+          currentPage={showingDemo ? demoSafePage : pagination.page}
+          totalPages={showingDemo ? demoTotalPages : pagination.totalPages}
+          totalItems={showingDemo ? filteredDemo.length : pagination.totalFiltered}
           itemsPerPage={perPage}
-          itemLabel="reviews"
+          itemLabel={showingDemo ? 'demo reviews' : 'reviews'}
           onPageChange={(nextPage) => updateUrlPage(nextPage, true)}
           onItemsPerPageChange={(nextLimit) => {
             setPerPage(nextLimit);

@@ -1,5 +1,4 @@
 import React from 'react';
-import Link from 'next/link';
 import { socialLinksConfig, type SocialPlatform } from '@/data/socialLinks';
 
 function SocialIcon({ platform, className }: { platform: SocialPlatform; className?: string }) {
@@ -76,40 +75,28 @@ export default function SocialLinks({ variant, className = '' }: SocialLinksProp
       className={`flex flex-wrap items-center gap-2.5 ${className}`.trim()}
       aria-label="Social media profiles"
     >
-      {socialLinksConfig.map((item) => {
-        if (!item.url) {
+      {socialLinksConfig
+        .filter((item) => item.url.length > 0)
+        .map((item) => {
+          const isMailto = item.url.startsWith('mailto:');
           return (
-            <Link
+            <a
               key={item.platform}
-              href="/contact"
-              aria-label={`${item.label} — connect via Contact page`}
-              title={`${item.label} (configure URL in src/data/socialLinks.ts)`}
+              href={item.url}
+              target={isMailto ? undefined : '_blank'}
+              rel={isMailto ? undefined : 'noopener noreferrer'}
+              aria-label={
+                isMailto
+                  ? `Email Raqvion Digital at ${item.url.replace('mailto:', '')}`
+                  : `Raqvion Digital on ${item.label} (opens in new tab)`
+              }
+              title={isMailto ? item.url.replace('mailto:', '') : item.label}
               className={baseButtonClasses}
             >
               <SocialIcon platform={item.platform} className="h-[18px] w-[18px]" />
-            </Link>
+            </a>
           );
-        }
-
-        const isMailto = item.url.startsWith('mailto:');
-        return (
-          <a
-            key={item.platform}
-            href={item.url}
-            target={isMailto ? undefined : '_blank'}
-            rel={isMailto ? undefined : 'noopener noreferrer'}
-            aria-label={
-              isMailto
-                ? `Email Raqvion Digital at ${item.url.replace('mailto:', '')}`
-                : `Raqvion Digital on ${item.label} (opens in new tab)`
-            }
-            title={isMailto ? item.url.replace('mailto:', '') : item.label}
-            className={baseButtonClasses}
-          >
-            <SocialIcon platform={item.platform} className="h-[18px] w-[18px]" />
-          </a>
-        );
-      })}
+        })}
     </div>
   );
 }

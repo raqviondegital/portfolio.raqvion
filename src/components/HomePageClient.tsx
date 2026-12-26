@@ -4,11 +4,11 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Play, Quote } from 'lucide-react';
+import { ArrowRight, Play } from 'lucide-react';
 import SiteNavbar from '@/components/SiteNavbar';
 import SiteFooter from '@/components/SiteFooter';
 import ReviewsSection from '@/components/ReviewsSection';
-import { projects, quickActions, stats, testimonials } from '@/data/siteData';
+import { projects, quickActions, stats } from '@/data/siteData';
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 24 },
@@ -311,44 +311,10 @@ export default function HomePageClient() {
           </div>
         </section>
 
-        {/* 5. Testimonials Preview */}
-        <section className="border-t border-[#E7E2DA] bg-white py-20 md:py-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="mx-auto max-w-2xl text-center">
-              <h2 className="font-serif text-3xl font-bold tracking-tight text-[#4E463C] sm:text-4xl">
-                What Our Clients Say
-              </h2>
-              <div className="mx-auto mt-4 h-0.5 w-16 bg-[#A98E73]" />
-            </div>
-
-            <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-3">
-              {testimonials.map((item) => (
-                <div
-                  key={item.name}
-                  className="flex flex-col justify-between rounded-sm border border-[#E7E2DA] bg-white p-8 transition duration-300 hover:shadow-md"
-                >
-                  <div>
-                    <Quote className="mb-5 h-7 w-7 text-[#A98E73]" />
-                    <p className="font-sans text-sm italic leading-relaxed text-[#6F6A63]">
-                      &ldquo;{item.quote}&rdquo;
-                    </p>
-                  </div>
-                  <div className="mt-6 border-t border-[#E7E2DA] pt-5">
-                    <p className="font-serif text-base font-bold text-[#4E463C]">{item.name}</p>
-                    <p className="mt-1 font-sans text-xs uppercase tracking-widest text-[#6F6A63]">
-                      {item.role}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* 6. Reviews Preview (3 Featured + View All Reviews -> /reviews) */}
+        {/* 5. Reviews Preview (3 Featured + View All Reviews -> /reviews) */}
         <ReviewsSection />
 
-        {/* 7. CTA Band */}
+        {/* 6. CTA Band */}
         <section className="bg-[#5D544B] py-16">
           <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-4 text-center sm:px-6 md:flex-row md:text-left lg:px-8">
             <div>

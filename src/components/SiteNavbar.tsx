@@ -63,14 +63,23 @@ export default function SiteNavbar({ transparentOverHero = false }: SiteNavbarPr
   const isLightSurface = scrolled || !transparentOverHero;
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-300 ${
-        isLightSurface
-          ? 'border-b border-[#E7E2DA] bg-[#F7F6F3]/95 shadow-sm backdrop-blur-md'
-          : 'bg-transparent'
-      }`}
-    >
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8 lg:py-5">
+    <>
+      {mobileMenuOpen && (
+        <div
+          aria-hidden="true"
+          onClick={() => setMobileMenuOpen(false)}
+          className="fixed inset-0 z-40 bg-black/35 backdrop-blur-[2px] md:hidden"
+        />
+      )}
+
+      <header
+        className={`fixed top-0 left-0 right-0 z-50 w-full overflow-x-clip transition-colors duration-300 ${
+          isLightSurface
+            ? 'border-b border-[#E7E2DA] bg-[#F7F6F3]/95 shadow-sm backdrop-blur-md'
+            : 'bg-transparent'
+        }`}
+      >
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8 lg:py-5">
         <Link href="/" aria-label="Raqvion Digital Home" className="inline-flex items-center">
           <BrandLogo variant="navbar" scrolled={isLightSurface} />
         </Link>
@@ -172,8 +181,13 @@ export default function SiteNavbar({ transparentOverHero = false }: SiteNavbarPr
 
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div id="mobile-nav-drawer" className="robotic-mobile-drawer px-4 pb-5 pt-3 md:hidden">
-          <nav className="flex flex-col space-y-1.5">
+        <div
+          id="mobile-nav-drawer"
+          className={`robotic-mobile-drawer px-4 pb-5 pt-3 md:hidden ${
+            isLightSurface ? 'robotic-mobile-drawer--light' : 'robotic-mobile-drawer--dark'
+          }`}
+        >
+          <nav aria-label="Mobile navigation" className="flex flex-col space-y-1.5">
             {navLinks.map((link) => {
               const isActive =
                 link.href === '/'
@@ -186,20 +200,34 @@ export default function SiteNavbar({ transparentOverHero = false }: SiteNavbarPr
                   href={link.href}
                   onClick={() => setMobileMenuOpen(false)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`robotic-nav-item robotic-nav-item--light inline-flex items-center gap-2.5 px-3.5 py-2 font-sans text-sm font-medium ${
-                    isActive ? 'bg-white/65 text-[#2D2720]' : 'text-[#4E463C] hover:text-[#2D2720]'
+                  className={`robotic-nav-item inline-flex items-center gap-2.5 px-3.5 py-2.5 font-sans text-sm font-medium ${
+                    isLightSurface
+                      ? `robotic-nav-item--light ${
+                          isActive
+                            ? 'bg-white/65 text-[#2D2720]'
+                            : 'text-[#4E463C] hover:text-[#2D2720]'
+                        }`
+                      : `robotic-nav-item--dark ${
+                          isActive
+                            ? 'bg-white/15 text-white'
+                            : 'text-white/85 hover:text-white'
+                        }`
                   }`}
                 >
                   <Icon
                     className={`relative z-10 h-4 w-4 shrink-0 ${
-                      isActive ? 'text-[#0891B2]' : ''
+                      isActive ? (isLightSurface ? 'text-[#0891B2]' : 'text-[#67E8F9]') : ''
                     }`}
                   />
                   <span className="relative z-10">{link.label}</span>
                   {isActive && (
                     <span
                       aria-hidden="true"
-                      className="robotic-nav-active-line robotic-nav-active-line--light"
+                      className={`robotic-nav-active-line ${
+                        isLightSurface
+                          ? 'robotic-nav-active-line--light'
+                          : 'robotic-nav-active-line--dark'
+                      }`}
                     />
                   )}
                 </Link>
@@ -224,5 +252,6 @@ export default function SiteNavbar({ transparentOverHero = false }: SiteNavbarPr
         </div>
       )}
     </header>
+    </>
   );
 }

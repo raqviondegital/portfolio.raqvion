@@ -707,7 +707,6 @@ body {
    Futuristic Robotic Liquid-Metal Navbar
    ========================================================= */
 .robotic-nav-shell {
-  display: inline-flex;
   filter: drop-shadow(0 6px 18px rgba(16, 18, 22, 0.22));
   transition: filter 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -939,10 +938,25 @@ body {
 .robotic-mobile-drawer {
   backdrop-filter: blur(22px) saturate(175%);
   -webkit-backdrop-filter: blur(22px) saturate(175%);
+}
+
+.robotic-mobile-drawer--dark {
   background: linear-gradient(
     180deg,
-    rgba(247, 246, 243, 0.92) 0%,
-    rgba(238, 236, 232, 0.88) 100%
+    rgba(62, 56, 48, 0.94) 0%,
+    rgba(48, 43, 37, 0.96) 100%
+  );
+  border-top: 1px solid rgba(226, 232, 240, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 18px 36px rgba(16, 14, 12, 0.38);
+}
+
+.robotic-mobile-drawer--light {
+  background: linear-gradient(
+    180deg,
+    rgba(247, 246, 243, 0.95) 0%,
+    rgba(238, 236, 232, 0.92) 100%
   );
   border-top: 1px solid rgba(130, 138, 148, 0.28);
   box-shadow:

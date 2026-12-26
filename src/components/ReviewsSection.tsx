@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, ShieldCheck, Star } from 'lucide-react';
 import type { PublicReview } from '@/app/api/reviews/route';
+import { demoReviews } from '@/data/demoReviews';
 
 interface RatingSummary {
   averageRating: number;
@@ -48,7 +49,7 @@ export default function ReviewsSection() {
         setReviews(Array.isArray(data.reviews) ? data.reviews.slice(0, 3) : []);
         if (data.summary) setSummary(data.summary);
       } catch {
-        // Keep graceful empty state
+        // Keep graceful fallback
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -83,6 +84,9 @@ export default function ReviewsSection() {
     el.style.setProperty('--mag-y', '0px');
   };
 
+  const showingDemo = !loading && reviews.length === 0;
+  const previewDemoItems = demoReviews.slice(0, 3);
+
   return (
     <section
       id="reviews"
@@ -93,7 +97,7 @@ export default function ReviewsSection() {
         <div className="flex flex-col items-center justify-between gap-6 text-center md:flex-row md:text-left">
           <div>
             <p className="font-sans text-xs font-semibold uppercase tracking-[0.2em] text-[#0891B2]">
-              Verified Client Feedback
+              {showingDemo ? 'Sample Testimonial Preview' : 'Verified Client Feedback'}
             </p>
             <h2 className="mt-2 font-serif text-3xl font-bold tracking-tight text-[#4E463C] sm:text-4xl">
               Client Reviews
@@ -109,6 +113,11 @@ export default function ReviewsSection() {
                   {summary.totalApproved === 1 ? 'review' : 'reviews'})
                 </span>
               </div>
+              {showingDemo && (
+                <span className="font-sans text-xs text-[#6F6A63]">
+                  Showing labeled demo reviews until client reviews are approved
+                </span>
+              )}
             </div>
           </div>
 
@@ -128,7 +137,7 @@ export default function ReviewsSection() {
           </span>
         </div>
 
-        {/* 3 Featured Approved Reviews Preview */}
+        {/* 3 Featured Reviews Preview (Real Approved Reviews, or Labeled Demo Reviews when 0 approved) */}
         <div className="mt-10">
           {loading ? (
             <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
@@ -136,16 +145,57 @@ export default function ReviewsSection() {
                 <div key={skeleton} className="robotic-review-card h-56 animate-pulse p-7" />
               ))}
             </div>
-          ) : reviews.length === 0 ? (
-            <div className="robotic-review-panel flex flex-col items-center justify-center px-6 py-12 text-center">
-              <ShieldCheck className="h-9 w-9 text-[#0891B2]" />
-              <h3 className="mt-3 font-serif text-xl font-bold text-[#4E463C]">
-                No Published Reviews Yet
-              </h3>
-              <p className="mt-2 max-w-md font-sans text-sm leading-relaxed text-[#6F6A63]">
-                We only display moderated, approved client reviews. Visit the dedicated reviews
-                page to submit your feedback.
-              </p>
+          ) : showingDemo ? (
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+              {previewDemoItems.map((demo) => (
+                <article
+                  key={demo.id}
+                  className="robotic-review-card flex h-full flex-col justify-between p-7"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1">
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <Star
+                            key={star}
+                            className={`h-4 w-4 ${
+                              star <= demo.rating
+                                ? 'fill-[#A98E73] text-[#A98E73]'
+                                : 'text-[#C8C1B7]'
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      <span className="inline-flex items-center rounded-full border border-[#A98E73]/40 bg-[#A98E73]/10 px-2.5 py-0.5 font-sans text-[11px] font-semibold text-[#4E463C]">
+                        Demo Review
+                      </span>
+                    </div>
+
+                    <p className="mt-3 font-sans text-[11px] font-semibold uppercase tracking-widest text-[#0891B2]">
+                      {demo.serviceCategory}
+                    </p>
+
+                    <p className="mt-3 line-clamp-4 font-sans text-sm leading-relaxed text-[#4E463C]">
+                      &ldquo;{demo.message}&rdquo;
+                    </p>
+                  </div>
+
+                  <div className="mt-6 flex items-center gap-3 border-t border-[#E7E2DA]/80 pt-5">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#A98E73]/40 bg-[#4E463C] font-sans text-xs font-bold text-white">
+                      {getInitials(demo.fullName)}
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-serif text-base font-bold text-[#4E463C]">
+                        {demo.fullName}
+                      </p>
+                      <p className="truncate font-sans text-xs text-[#6F6A63]">
+                        Sample Testimonial • {formatReviewDate(demo.createdAt)}
+                      </p>
+                    </div>
+                  </div>
+                </article>
+              ))}
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
