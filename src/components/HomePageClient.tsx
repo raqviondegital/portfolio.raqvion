@@ -25,7 +25,11 @@ const fadeUpVariants = {
   }),
 };
 
-export default function HomePageClient() {
+export default function HomePageClient({
+  hasAlphaParrot = false,
+}: {
+  hasAlphaParrot?: boolean;
+}) {
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const prefersReducedMotion = useReducedMotion();
 
@@ -94,7 +98,7 @@ export default function HomePageClient() {
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(43,37,31,0.45)_100%)]"
           />
 
-          <HeroParrotAnimation />
+          {hasAlphaParrot && <HeroParrotAnimation />}
 
           <div className="relative z-30 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
             <div>
