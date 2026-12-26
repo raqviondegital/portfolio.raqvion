@@ -8,7 +8,9 @@ import { ArrowRight, Play } from 'lucide-react';
 import SiteNavbar from '@/components/SiteNavbar';
 import SiteFooter from '@/components/SiteFooter';
 import ReviewsSection from '@/components/ReviewsSection';
-import { projects, quickActions, stats } from '@/data/siteData';
+import StatsSection from '@/components/StatsSection';
+import HeroParrotAnimation from '@/components/HeroParrotAnimation';
+import { projects, quickActions } from '@/data/siteData';
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 24 },
@@ -92,6 +94,8 @@ export default function HomePageClient() {
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(43,37,31,0.45)_100%)]"
           />
 
+          <HeroParrotAnimation />
+
           <div className="relative z-30 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
             <div>
               <motion.h1
@@ -162,6 +166,8 @@ export default function HomePageClient() {
                   </Link>
                 </span>
               </motion.div>
+
+              <StatsSection />
             </div>
           </div>
         </section>
@@ -197,32 +203,6 @@ export default function HomePageClient() {
                 );
               })}
             </motion.div>
-          </div>
-        </section>
-
-        {/* 3. Stats Counter */}
-        <section className="bg-[#F7F6F3] py-20 md:py-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-2 gap-y-4 text-center sm:gap-y-0 sm:divide-x sm:divide-[#E7E2DA] lg:grid-cols-4">
-              {stats.map((stat, index) => (
-                <motion.div
-                  key={stat.label}
-                  variants={fadeUpVariants}
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true, amount: 'some' }}
-                  custom={index * 0.1}
-                  className="px-4 py-6"
-                >
-                  <p className="font-serif text-4xl font-bold tracking-tight text-[#5D544B] sm:text-5xl">
-                    {stat.value}
-                  </p>
-                  <p className="mt-2 font-sans text-xs font-medium uppercase tracking-widest text-[#6F6A63]">
-                    {stat.label}
-                  </p>
-                </motion.div>
-              ))}
-            </div>
           </div>
         </section>
 

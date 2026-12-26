@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import SiteNavbar from '@/components/SiteNavbar';
 import SiteFooter from '@/components/SiteFooter';
-import { stats } from '@/data/siteData';
 
 export const metadata: Metadata = {
   title: 'About | Raqvion Digital',
@@ -116,24 +115,6 @@ export default function AboutPage() {
                   </li>
                 </ul>
               </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Stats Band */}
-        <section className="border-t border-[#E7E2DA] bg-white py-20">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-2 gap-y-4 text-center sm:gap-y-0 sm:divide-x sm:divide-[#E7E2DA] lg:grid-cols-4">
-              {stats.map((stat) => (
-                <div key={stat.label} className="px-4 py-6">
-                  <p className="font-serif text-4xl font-bold tracking-tight text-[#5D544B] sm:text-5xl">
-                    {stat.value}
-                  </p>
-                  <p className="mt-2 font-sans text-xs font-medium uppercase tracking-widest text-[#6F6A63]">
-                    {stat.label}
-                  </p>
-                </div>
-              ))}
             </div>
           </div>
         </section>
