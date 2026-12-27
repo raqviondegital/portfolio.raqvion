@@ -1,5 +1,3 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import type { Metadata } from 'next';
 import HomePageClient from '@/components/HomePageClient';
 
@@ -35,9 +33,5 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
-  const hasAlphaParrot = fs.existsSync(
-    path.join(process.cwd(), 'public', 'animations', 'parrot-shoulder.webm')
-  );
-
-  return <HomePageClient hasAlphaParrot={hasAlphaParrot} />;
+  return <HomePageClient />;
 }

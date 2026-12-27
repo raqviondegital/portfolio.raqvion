@@ -9,7 +9,6 @@ import SiteNavbar from '@/components/SiteNavbar';
 import SiteFooter from '@/components/SiteFooter';
 import ReviewsSection from '@/components/ReviewsSection';
 import StatsSection from '@/components/StatsSection';
-import HeroParrotAnimation from '@/components/HeroParrotAnimation';
 import { projects, quickActions } from '@/data/siteData';
 
 const fadeUpVariants = {
@@ -25,11 +24,7 @@ const fadeUpVariants = {
   }),
 };
 
-export default function HomePageClient({
-  hasAlphaParrot = false,
-}: {
-  hasAlphaParrot?: boolean;
-}) {
+export default function HomePageClient() {
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const prefersReducedMotion = useReducedMotion();
 
@@ -67,15 +62,15 @@ export default function HomePageClient({
           id="home"
           className="relative flex min-h-[100svh] items-center overflow-hidden bg-[#6E675E] pt-28 pb-16 text-white sm:pt-32 lg:pt-36"
         >
-          <div className="pointer-events-none absolute inset-y-0 right-0 w-full md:w-[55%]">
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-full [mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.35)_18%,black_45%,black_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.35)_18%,black_45%,black_100%)] md:w-[60%]">
             <Image
               src="/hero.jpg"
               alt="Raqvion Digital founder portrait"
               fill
               priority
               quality={85}
-              sizes="(max-width: 768px) 100vw, 55vw"
-              className="object-cover object-[center_20%] grayscale contrast-110 brightness-105 md:object-[center_28%]"
+              sizes="(max-width: 768px) 100vw, 60vw"
+              className="object-cover object-[center_20%] grayscale contrast-105 brightness-95 md:object-[center_26%]"
             />
             <div
               aria-hidden="true"
@@ -85,12 +80,12 @@ export default function HomePageClient({
 
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#6E675E]/90 via-[#6E675E]/72 to-[#6E675E]/55 md:from-[#6E675E] md:via-[#6E675E]/85 md:to-[#6E675E]/30"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#6E675E]/92 via-[#6E675E]/72 to-[#6E675E]/40 md:from-[#6E675E] md:via-[#6E675E]/80 md:to-[#6E675E]/20"
           />
 
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#6E675E]/60 to-transparent"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#6E675E]/65 to-transparent"
           />
 
           <div
@@ -98,16 +93,14 @@ export default function HomePageClient({
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(43,37,31,0.45)_100%)]"
           />
 
-          {hasAlphaParrot && <HeroParrotAnimation />}
-
           <div className="relative z-30 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
             <div>
               <motion.h1
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{
-                  duration: 0.65,
-                  delay: 0.05,
+                  duration: prefersReducedMotion ? 0 : 0.65,
+                  delay: prefersReducedMotion ? 0 : 0.05,
                   ease: [0.16, 1, 0.3, 1],
                 }}
                 className="max-w-3xl font-serif text-4xl font-bold leading-[1.06] tracking-[-0.02em] text-white sm:text-5xl md:text-7xl lg:text-8xl"
@@ -116,11 +109,11 @@ export default function HomePageClient({
               </motion.h1>
 
               <motion.p
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+                initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{
-                  duration: 0.55,
-                  delay: 0.16,
+                  duration: prefersReducedMotion ? 0 : 0.55,
+                  delay: prefersReducedMotion ? 0 : 0.16,
                   ease: [0.22, 1, 0.36, 1],
                 }}
                 className="mt-4 max-w-xl font-sans text-base leading-relaxed text-white/90 sm:text-lg md:text-2xl"
@@ -129,11 +122,11 @@ export default function HomePageClient({
               </motion.p>
 
               <motion.div
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+                initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{
-                  duration: 0.55,
-                  delay: 0.26,
+                  duration: prefersReducedMotion ? 0 : 0.55,
+                  delay: prefersReducedMotion ? 0 : 0.26,
                   ease: [0.22, 1, 0.36, 1],
                 }}
                 className="mt-8 flex flex-wrap items-center gap-3 sm:gap-4"

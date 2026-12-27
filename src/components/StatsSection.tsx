@@ -71,7 +71,7 @@ export default function StatsSection() {
   return (
     <div
       aria-label="Key Statistics"
-      className="mt-10 border-t border-white/15 pt-8 sm:mt-12 sm:pt-9"
+      className="mt-10 pt-2 sm:mt-12 sm:pt-4"
     >
       <div className="grid max-w-4xl grid-cols-2 gap-y-4 md:grid-cols-4 md:gap-y-0 md:divide-x md:divide-white/20">
         {stats.map((stat, index) => (
