@@ -20,7 +20,8 @@ export default function SiteNavbar({ transparentOverHero = false }: SiteNavbarPr
   useEffect(() => {
     if (!transparentOverHero) return;
     const handleScroll = () => {
-      setScrolled(window.scrollY >= 40);
+      const currentY = window.scrollY || document.documentElement.scrollTop || 0;
+      setScrolled(currentY >= 40);
     };
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -68,7 +69,7 @@ export default function SiteNavbar({ transparentOverHero = false }: SiteNavbarPr
         <div
           aria-hidden="true"
           onClick={() => setMobileMenuOpen(false)}
-          className="fixed inset-0 z-40 bg-black/35 backdrop-blur-[2px] md:hidden"
+          className="fixed inset-0 z-40 bg-black/35 backdrop-blur-[2px] lg:hidden"
         />
       )}
 
@@ -79,16 +80,16 @@ export default function SiteNavbar({ transparentOverHero = false }: SiteNavbarPr
             : 'bg-transparent'
         }`}
       >
-        <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8 lg:py-5">
-        <Link href="/" aria-label="Raqvion Digital Home" className="inline-flex items-center">
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-4 py-4 sm:px-6 lg:px-6 lg:py-5 xl:gap-4 xl:px-8">
+        <Link href="/" aria-label="Raqvion Digital Home" className="inline-flex shrink-0 items-center">
           <BrandLogo variant="navbar" scrolled={isLightSurface} />
         </Link>
 
         {/* Desktop Navigation — Futuristic Robotic Liquid-Metal Dock */}
-        <span className="robotic-nav-shell hidden md:inline-flex">
+        <span className="robotic-nav-shell hidden shrink-0 lg:inline-flex">
           <nav
             aria-label="Primary navigation"
-            className={`robotic-nav-dock gap-0.5 lg:gap-1.5 ${
+            className={`robotic-nav-dock gap-0.5 xl:gap-1.5 ${
               isLightSurface ? 'robotic-nav-dock--light' : 'robotic-nav-dock--dark'
             }`}
           >
@@ -103,7 +104,7 @@ export default function SiteNavbar({ transparentOverHero = false }: SiteNavbarPr
                   key={link.label}
                   href={link.href}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`robotic-nav-item inline-flex items-center gap-1.5 px-2.5 py-2 font-sans text-[12.5px] font-medium lg:gap-1.5 lg:px-3.5 lg:py-2 lg:text-[15.5px] xl:gap-2 xl:px-4 xl:text-[16px] ${
+                  className={`robotic-nav-item inline-flex items-center gap-1 px-2 py-2 font-sans text-[13px] font-medium xl:gap-2 xl:px-4 xl:py-2 xl:text-[16px] ${
                     isLightSurface
                       ? `robotic-nav-item--light ${
                           isActive ? 'text-[#2D2720]' : 'text-[#4E463C]/85 hover:text-[#2D2720]'
@@ -114,7 +115,7 @@ export default function SiteNavbar({ transparentOverHero = false }: SiteNavbarPr
                   }`}
                 >
                   <Icon
-                    className={`relative z-10 h-4 w-4 shrink-0 transition-colors duration-300 lg:h-[18px] lg:w-[18px] ${
+                    className={`relative z-10 h-4 w-4 shrink-0 transition-colors duration-300 xl:h-[18px] xl:w-[18px] ${
                       isActive
                         ? isLightSurface
                           ? 'text-[#0891B2]'
@@ -142,14 +143,14 @@ export default function SiteNavbar({ transparentOverHero = false }: SiteNavbarPr
         </span>
 
         {/* Desktop CTA — Matching Robotic Liquid-Gold */}
-        <div className="hidden md:block">
+        <div className="hidden shrink-0 lg:block">
           <span className="robotic-cta-shell robotic-cta-shell--gold">
             <Link
               href="/contact"
               onPointerMove={handleLiquidMetalMove}
               onPointerLeave={handleLiquidMetalLeave}
               onPointerCancel={handleLiquidMetalLeave}
-              className="robotic-metal-btn robotic-metal-btn--nav group font-sans text-xs font-semibold uppercase tracking-[0.12em] text-white lg:text-[13.5px]"
+              className="robotic-metal-btn robotic-metal-btn--nav group font-sans text-[12px] font-semibold uppercase tracking-[0.1em] text-white xl:text-[13.5px] xl:tracking-[0.12em]"
             >
               <span aria-hidden="true" className="robotic-energy-ring robotic-energy-ring--gold" />
               <span className="robotic-metal-face robotic-gold-face">
@@ -167,7 +168,7 @@ export default function SiteNavbar({ transparentOverHero = false }: SiteNavbarPr
           aria-expanded={mobileMenuOpen}
           aria-controls="mobile-nav-drawer"
           aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-          className={`robotic-mobile-toggle inline-flex items-center justify-center p-2 md:hidden ${
+          className={`robotic-mobile-toggle inline-flex items-center justify-center p-2 lg:hidden ${
             isLightSurface
               ? 'robotic-mobile-toggle--light text-[#4E463C]'
               : 'robotic-mobile-toggle--dark text-white'
@@ -183,7 +184,7 @@ export default function SiteNavbar({ transparentOverHero = false }: SiteNavbarPr
       {mobileMenuOpen && (
         <div
           id="mobile-nav-drawer"
-          className={`robotic-mobile-drawer px-4 pb-5 pt-3 md:hidden ${
+          className={`robotic-mobile-drawer px-4 pb-5 pt-3 lg:hidden ${
             isLightSurface ? 'robotic-mobile-drawer--light' : 'robotic-mobile-drawer--dark'
           }`}
         >

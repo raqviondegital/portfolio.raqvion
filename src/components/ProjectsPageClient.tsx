@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -20,6 +20,15 @@ export default function ProjectsPageClient() {
   const [perPage, setPerPage] = useState(6);
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    if (!selectedProject) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedProject(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedProject]);
 
   const categories = useMemo(
     () => ['All', ...Array.from(new Set(projects.map((p) => p.category)))],
@@ -94,7 +103,7 @@ export default function ProjectsPageClient() {
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
-                handlePageChange(1);
+                if (urlPage !== 1) handlePageChange(1);
               }}
               placeholder="Search projects or tech stack..."
               className="w-full rounded-md border border-[#E7E2DA] bg-white py-2.5 pl-10 pr-4 font-sans text-sm text-[#4E463C] outline-none transition-colors focus:border-[#0891B2]"
@@ -108,7 +117,7 @@ export default function ProjectsPageClient() {
                 type="button"
                 onClick={() => {
                   setSelectedCategory(cat);
-                  handlePageChange(1);
+                  if (urlPage !== 1) handlePageChange(1);
                 }}
                 className={`rounded-full border px-3.5 py-1.5 font-sans text-xs font-semibold transition-colors ${
                   selectedCategory === cat

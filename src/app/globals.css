@@ -893,8 +893,14 @@ body {
 }
 
 .robotic-metal-btn--nav .robotic-metal-face {
-  padding: 0 1.45rem;
+  padding: 0 1rem;
   --inner-chamfer: 8px;
+}
+
+@media (min-width: 1280px) {
+  .robotic-metal-btn--nav .robotic-metal-face {
+    padding: 0 1.45rem;
+  }
 }
 
 /* Robotic mobile toggle & drawer */

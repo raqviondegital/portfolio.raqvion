@@ -10,7 +10,7 @@ export interface BrandLogoProps {
 }
 
 const variantSizes = {
-  navbar: 'h-10 w-auto sm:h-11 lg:h-[46px]',
+  navbar: 'h-10 w-auto sm:h-11 lg:h-10 xl:h-[46px]',
   footer: 'h-10 w-auto',
   badge: 'h-8 w-auto',
 } as const;

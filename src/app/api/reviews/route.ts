@@ -50,6 +50,26 @@ interface ModerateReviewPayload {
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATA_DIR = path.join(process.cwd(), 'data');
 const REVIEWS_FILE = path.join(DATA_DIR, 'reviews.json');
+const MAX_REVIEW_PAYLOAD_BYTES = 600_000;
+const SAFE_DATA_IMAGE_PREFIXES = [
+  'data:image/png;base64,',
+  'data:image/jpeg;base64,',
+  'data:image/jpg;base64,',
+  'data:image/webp;base64,',
+  'data:image/gif;base64,',
+];
+
+function verifyAdminToken(authHeader: string | null, adminToken: string | undefined): boolean {
+  if (!adminToken || !authHeader || !authHeader.startsWith('Bearer ')) {
+    return false;
+  }
+  const provided = Buffer.from(authHeader.slice('Bearer '.length), 'utf8');
+  const expected = Buffer.from(adminToken, 'utf8');
+  if (provided.length !== expected.length) {
+    return false;
+  }
+  return crypto.timingSafeEqual(provided, expected);
+}
 
 // In-memory rate limit map (IP -> timestamps)
 const rateLimitMap = new Map<string, number[]>();
@@ -133,9 +153,13 @@ function isRateLimited(ip: string): boolean {
 
 function isValidPhotoUrl(value: string): boolean {
   if (!value) return true;
-  if (value.startsWith('data:image/')) {
-    // Allow reasonable base64 image payloads (~350KB)
-    return value.length <= 480_000;
+  const lower = value.toLowerCase();
+  if (lower.startsWith('data:image/')) {
+    // Allow only safe raster base64 image payloads (~350KB); block data:image/svg+xml
+    return (
+      SAFE_DATA_IMAGE_PREFIXES.some((prefix) => lower.startsWith(prefix)) &&
+      value.length <= 480_000
+    );
   }
   try {
     const url = new URL(value);
@@ -153,7 +177,7 @@ export async function GET(request: Request) {
   if (scope === 'admin') {
     const adminToken = process.env.ADMIN_MODERATION_TOKEN;
     const authHeader = request.headers.get('authorization');
-    if (!adminToken || authHeader !== `Bearer ${adminToken}`) {
+    if (!verifyAdminToken(authHeader, adminToken)) {
       return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
     }
     return NextResponse.json({
@@ -223,10 +247,31 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  let body: CreateReviewPayload;
+  const contentLength = Number(request.headers.get('content-length') || '0');
+  if (contentLength > MAX_REVIEW_PAYLOAD_BYTES) {
+    return NextResponse.json(
+      { error: 'Request payload is too large.' },
+      { status: 413 }
+    );
+  }
 
+  let rawText: string;
   try {
-    body = (await request.json()) as CreateReviewPayload;
+    rawText = await request.text();
+  } catch {
+    return NextResponse.json({ error: 'Unable to read request body.' }, { status: 400 });
+  }
+
+  if (rawText.length > MAX_REVIEW_PAYLOAD_BYTES) {
+    return NextResponse.json(
+      { error: 'Request payload exceeds the maximum allowed size.' },
+      { status: 413 }
+    );
+  }
+
+  let body: CreateReviewPayload;
+  try {
+    body = JSON.parse(rawText) as CreateReviewPayload;
   } catch {
     return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
   }
@@ -240,14 +285,6 @@ export async function POST(request: Request) {
   if (typeof body.openedAt === 'number' && Date.now() - body.openedAt < 2000) {
     return NextResponse.json(
       { error: 'Please take a moment to complete your review before submitting.' },
-      { status: 429 }
-    );
-  }
-
-  const ip = getClientIp(request);
-  if (isRateLimited(ip)) {
-    return NextResponse.json(
-      { error: 'Too many review submissions. Please try again later.' },
       { status: 429 }
     );
   }
@@ -304,8 +341,16 @@ export async function POST(request: Request) {
 
   if (!isValidPhotoUrl(photoUrl)) {
     return NextResponse.json(
-      { error: 'Profile photo must be a valid image URL or uploaded image under 350 KB.' },
+      { error: 'Profile photo must be a valid image URL or raster image (PNG, JPG, WebP, GIF) under 350 KB.' },
       { status: 400 }
+    );
+  }
+
+  const ip = getClientIp(request);
+  if (isRateLimited(ip)) {
+    return NextResponse.json(
+      { error: 'Too many review submissions. Please try again later.' },
+      { status: 429 }
     );
   }
 
@@ -368,7 +413,7 @@ export async function PATCH(request: Request) {
   const adminToken = process.env.ADMIN_MODERATION_TOKEN;
   const authHeader = request.headers.get('authorization');
 
-  if (!adminToken || authHeader !== `Bearer ${adminToken}`) {
+  if (!verifyAdminToken(authHeader, adminToken)) {
     return NextResponse.json({ error: 'Unauthorized moderation request.' }, { status: 401 });
   }
 

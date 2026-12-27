@@ -187,9 +187,16 @@ export default function ReviewsPageClient() {
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
+    const allowedTypes = new Set([
+      'image/png',
+      'image/jpeg',
+      'image/jpg',
+      'image/webp',
+      'image/gif',
+    ]);
+    if (!allowedTypes.has(file.type.toLowerCase())) {
       setSubmitState('error');
-      setFeedback('Please choose a valid image file (PNG, JPG, WebP).');
+      setFeedback('Please choose a valid raster image file (PNG, JPG, WebP, or GIF).');
       return;
     }
     if (file.size > 350 * 1024) {
