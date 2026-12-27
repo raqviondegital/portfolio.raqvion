@@ -5,8 +5,8 @@ import { useReducedMotion } from 'framer-motion';
 
 /**
  * Frameless, borderless parrot shoulder-landing overlay.
- * Only mounted when a true transparent/alpha WebM exists at:
- * /public/animations/parrot-shoulder.webm
+ * Aligned to the viewer's right shoulder of the founder portrait in hero.jpg.
+ * Only mounted when /public/animations/parrot-shoulder.webm exists.
  */
 export default function HeroParrotAnimation() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -37,7 +37,7 @@ export default function HeroParrotAnimation() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-y-0 right-0 z-20 flex w-full items-start justify-end overflow-visible pt-24 sm:pt-28 md:items-center md:pt-0 md:w-[62%]"
+      className="pointer-events-none absolute inset-y-0 right-0 z-20 w-full overflow-visible md:w-[55%]"
     >
       <video
         ref={videoRef}
@@ -47,7 +47,7 @@ export default function HeroParrotAnimation() {
         playsInline
         preload="metadata"
         onError={() => setHasError(true)}
-        className="w-[220px] object-contain opacity-85 sm:w-[290px] md:mr-2 md:-mt-8 md:w-[440px] md:opacity-95 lg:mr-6 lg:-mt-10 lg:w-[540px] xl:mr-12 xl:w-[620px]"
+        className="absolute right-[2%] top-[21%] w-[210px] origin-center object-contain opacity-85 sm:right-[4%] sm:top-[20%] sm:w-[270px] md:right-[5%] md:top-[21%] md:w-[370px] md:opacity-95 lg:right-[7%] lg:top-[20%] lg:w-[460px] xl:right-[9%] xl:top-[19%] xl:w-[520px]"
       >
         <source src="/animations/parrot-shoulder.webm" type="video/webm" />
       </video>
